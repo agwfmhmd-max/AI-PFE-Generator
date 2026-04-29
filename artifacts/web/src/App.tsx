@@ -14,6 +14,7 @@ import Projects from "@/pages/projects";
 import ProjectDetail from "@/pages/project-detail";
 import Notifications from "@/pages/notifications";
 import Admin from "@/pages/admin";
+import AdminLogin from "@/pages/admin-login";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -85,14 +86,12 @@ function Router() {
         </RequireAuth>
       </Route>
 
+      <Route path="/admin/login" component={AdminLogin} />
+
       <Route path="/admin">
-        <RequireAuth>
-          <RequireAdmin>
-            <Shell>
-              <Admin />
-            </Shell>
-          </RequireAdmin>
-        </RequireAuth>
+        <RequireAdmin>
+          <Admin />
+        </RequireAdmin>
       </Route>
 
       <Route component={NotFound} />

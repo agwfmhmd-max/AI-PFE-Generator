@@ -55,7 +55,17 @@ router.post("/projects", requireAuth, async (req: Request, res: Response) => {
 
   let generated;
   try {
-    generated = await generateProjectContent(pr.specialty, pr.ideaDescription);
+    generated = await generateProjectContent({
+      specialty: pr.specialty,
+      ideaDescription: pr.ideaDescription,
+      institutionName: pr.institutionName,
+      academicYear: pr.academicYear,
+      supervisorName: pr.supervisorName,
+      targetAudience: pr.targetAudience,
+      objectives: pr.objectives,
+      preferredTechnologies: pr.preferredTechnologies,
+      durationMonths: pr.durationMonths,
+    });
   } catch (err) {
     req.log.error({ err }, "AI generation failed");
     res
@@ -161,12 +171,23 @@ router.post(
       res.status(404).json({ error: "PFE introuvable" });
       return;
     }
+    const [pr] = await db
+      .select()
+      .from(paymentRequestsTable)
+      .where(eq(paymentRequestsTable.id, existing.paymentRequestId));
     let generated;
     try {
-      generated = await generateProjectContent(
-        existing.specialty,
-        existing.ideaDescription,
-      );
+      generated = await generateProjectContent({
+        specialty: existing.specialty,
+        ideaDescription: existing.ideaDescription,
+        institutionName: pr?.institutionName ?? "",
+        academicYear: pr?.academicYear ?? "",
+        supervisorName: pr?.supervisorName ?? "",
+        targetAudience: pr?.targetAudience ?? "",
+        objectives: pr?.objectives ?? "",
+        preferredTechnologies: pr?.preferredTechnologies ?? "",
+        durationMonths: pr?.durationMonths ?? 3,
+      });
     } catch (err) {
       req.log.error({ err }, "AI regeneration failed");
       res

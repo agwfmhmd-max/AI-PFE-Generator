@@ -1,28 +1,34 @@
 import React, { useState } from "react";
-import { 
-  useAdminGetStats, getAdminGetStatsQueryKey, 
+import { useLocation } from "wouter";
+import {
+  useAdminGetStats, getAdminGetStatsQueryKey,
   useAdminListPaymentRequests, getAdminListPaymentRequestsQueryKey,
-  useAdminApprovePaymentRequest, useAdminRejectPaymentRequest
+  useAdminApprovePaymentRequest, useAdminRejectPaymentRequest,
+  useAdminLogout, useAdminMe, getAdminMeQueryKey,
 } from "@workspace/api-client-react";
 import { AdminListPaymentRequestsStatus } from "@workspace/api-zod";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Users, FileText, CreditCard, CheckCircle2, XCircle, Clock, Eye, ExternalLink } from "lucide-react";
+import { Loader2, Users, FileText, CreditCard, CheckCircle2, XCircle, Clock, Eye, LogOut, GraduationCap, Shield } from "lucide-react";
 import { format } from "date-fns";
-import { fr } from "date-fns/locale";
 import { useQueryClient } from "@tanstack/react-query";
 import { SPECIALTIES } from "@/lib/constants";
 
 export default function Admin() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
   const [statusFilter, setStatusFilter] = useState<AdminListPaymentRequestsStatus | "all">("pending");
+  const [detailReq, setDetailReq] = useState<number | null>(null);
+
+  const { data: admin } = useAdminMe({ query: { queryKey: getAdminMeQueryKey() } });
+  const logout = useAdminLogout();
   
   const { data: stats, isLoading: statsLoading } = useAdminGetStats({ query: { queryKey: getAdminGetStatsQueryKey() } });
   
@@ -74,20 +80,47 @@ export default function Admin() {
     return <Badge variant="outline">{status}</Badge>;
   };
 
-  if (statsLoading) {
-    return (
-      <div className="container mx-auto p-4 md:p-8 flex justify-center py-20">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
-  }
+  const handleLogout = () => {
+    logout.mutate(undefined, {
+      onSuccess: () => {
+        queryClient.removeQueries({ queryKey: getAdminMeQueryKey() });
+        setLocation("/admin/login");
+      },
+    });
+  };
+
+  const detail = requests?.find((r) => r.id === detailReq) || null;
 
   return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <header className="border-b bg-background/95 backdrop-blur sticky top-0 z-50">
+        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2 font-serif font-bold text-xl text-primary">
+            <Shield className="h-6 w-6" />
+            Mon PFE — Admin
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-muted-foreground hidden md:inline">
+              {admin?.fullName} · {admin?.email}
+            </span>
+            <Button variant="outline" size="sm" onClick={handleLogout} disabled={logout.isPending}>
+              <LogOut className="h-4 w-4 mr-2" />
+              Déconnexion
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {statsLoading ? (
+        <div className="container mx-auto p-4 md:p-8 flex justify-center py-20">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : (
     <div className="container mx-auto p-4 md:p-8 animate-in fade-in duration-500">
       <div className="mb-8">
-        <h1 className="text-3xl font-serif font-bold text-foreground">Administration</h1>
+        <h1 className="text-3xl font-serif font-bold text-foreground">Tableau de bord</h1>
         <p className="text-muted-foreground mt-1">
-          Gérez les paiements et suivez l'activité de la plateforme.
+          Validez les paiements et suivez l'activité de la plateforme.
         </p>
       </div>
 
@@ -177,6 +210,7 @@ export default function Admin() {
                     <TableCell>
                       <div className="font-medium">{req.user.fullName}</div>
                       <div className="text-xs text-muted-foreground">Mat: {req.user.registrationNumber}</div>
+                      <div className="text-xs text-muted-foreground">{req.institutionName}</div>
                     </TableCell>
                     <TableCell>
                       <div className="text-sm">{req.user.whatsappNumber}</div>
@@ -195,20 +229,25 @@ export default function Admin() {
                       {getStatusBadge(req.status)}
                     </TableCell>
                     <TableCell className="text-right">
-                      {req.status === "pending" ? (
-                        <div className="flex justify-end gap-2">
-                          <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive hover:text-destructive-foreground" onClick={() => setReviewDialog({ isOpen: true, reqId: req.id, action: 'reject' })}>
-                            Refuser
-                          </Button>
-                          <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" onClick={() => setReviewDialog({ isOpen: true, reqId: req.id, action: 'approve' })}>
-                            Valider
-                          </Button>
-                        </div>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">
-                          Traité le {req.reviewedAt ? format(new Date(req.reviewedAt), "dd/MM/yy") : "-"}
-                        </span>
-                      )}
+                      <div className="flex flex-col items-end gap-1">
+                        <Button size="sm" variant="ghost" onClick={() => setDetailReq(req.id)}>
+                          <Eye className="h-3 w-3 mr-1" /> Détails
+                        </Button>
+                        {req.status === "pending" ? (
+                          <div className="flex justify-end gap-2">
+                            <Button size="sm" variant="outline" className="text-destructive hover:bg-destructive hover:text-destructive-foreground" onClick={() => setReviewDialog({ isOpen: true, reqId: req.id, action: 'reject' })}>
+                              Refuser
+                            </Button>
+                            <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white" onClick={() => setReviewDialog({ isOpen: true, reqId: req.id, action: 'approve' })}>
+                              Valider
+                            </Button>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">
+                            Traité le {req.reviewedAt ? format(new Date(req.reviewedAt), "dd/MM/yy") : "-"}
+                          </span>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))
@@ -248,12 +287,79 @@ export default function Admin() {
               onClick={handleAction}
               disabled={approveMutation.isPending || rejectMutation.isPending || (reviewDialog.action === 'reject' && !notes)}
             >
-              {(approveMutation.isPending || rejectMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {(approveMutation.isPending || rejectMutation.isPending) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               Confirmer
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!detailReq} onOpenChange={(o) => !o && setDetailReq(null)}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <GraduationCap className="h-5 w-5 text-primary" />
+              Détails du dossier
+            </DialogTitle>
+            <DialogDescription>
+              Toutes les informations soumises par l'étudiant via le sondage.
+            </DialogDescription>
+          </DialogHeader>
+          {detail && (
+            <div className="space-y-5 py-2">
+              <section className="space-y-2">
+                <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider">Étudiant</h3>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div><span className="text-muted-foreground">Nom :</span> <strong>{detail.user.fullName}</strong></div>
+                  <div><span className="text-muted-foreground">Matricule :</span> <strong>{detail.user.registrationNumber}</strong></div>
+                  <div><span className="text-muted-foreground">Email :</span> {detail.user.email}</div>
+                  <div><span className="text-muted-foreground">WhatsApp :</span> {detail.user.whatsappNumber}</div>
+                </div>
+              </section>
+
+              <section className="space-y-2">
+                <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider">Sondage</h3>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div><span className="text-muted-foreground">Spécialité :</span> <strong>{SPECIALTIES[detail.specialty as keyof typeof SPECIALTIES] || detail.specialty}</strong></div>
+                  <div><span className="text-muted-foreground">Établissement :</span> {detail.institutionName}</div>
+                  <div><span className="text-muted-foreground">Année universitaire :</span> {detail.academicYear}</div>
+                  <div><span className="text-muted-foreground">Encadrant :</span> {detail.supervisorName}</div>
+                  <div><span className="text-muted-foreground">Durée :</span> {detail.durationMonths} mois</div>
+                  <div className="col-span-2"><span className="text-muted-foreground">Public cible :</span> {detail.targetAudience}</div>
+                  <div className="col-span-2"><span className="text-muted-foreground">Objectifs :</span> <p className="mt-1 whitespace-pre-wrap">{detail.objectives}</p></div>
+                  <div className="col-span-2"><span className="text-muted-foreground">Technologies :</span> {detail.preferredTechnologies || <em className="text-muted-foreground">non précisé</em>}</div>
+                  <div className="col-span-2"><span className="text-muted-foreground">Idée libre :</span> <p className="mt-1 whitespace-pre-wrap">{detail.ideaDescription || <em className="text-muted-foreground">non précisée</em>}</p></div>
+                </div>
+              </section>
+
+              <section className="space-y-2">
+                <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider">Paiement</h3>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div><span className="text-muted-foreground">Montant :</span> <strong>{detail.amount} MRO</strong></div>
+                  <div><span className="text-muted-foreground">Méthode :</span> <span className="capitalize">{detail.paymentMethod}</span></div>
+                  <div className="col-span-2">
+                    <a href={`/api/storage${detail.proofPath}`} target="_blank" rel="noreferrer" className="text-primary hover:underline inline-flex items-center">
+                      <Eye className="h-4 w-4 mr-1" /> Voir la preuve de paiement
+                    </a>
+                  </div>
+                </div>
+              </section>
+
+              {detail.adminNotes && (
+                <section className="space-y-2">
+                  <h3 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider">Notes admin</h3>
+                  <p className="text-sm whitespace-pre-wrap bg-muted/30 p-3 rounded">{detail.adminNotes}</p>
+                </section>
+              )}
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDetailReq(null)}>Fermer</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+      )}
     </div>
   );
 }

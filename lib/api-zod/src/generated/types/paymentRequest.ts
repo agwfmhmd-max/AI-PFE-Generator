@@ -17,6 +17,13 @@ export interface PaymentRequest {
   status: string;
   adminNotes: string;
   consumed: number;
+  institutionName: string;
+  academicYear: string;
+  supervisorName: string;
+  targetAudience: string;
+  objectives: string;
+  preferredTechnologies: string;
+  durationMonths: number;
   createdAt: Date;
   /** @nullable */
   reviewedAt?: Date | null;

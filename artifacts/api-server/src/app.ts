@@ -5,6 +5,11 @@ import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { authMiddleware } from "./middlewares/authMiddleware";
+import { bootstrapAdminFromEnv } from "./lib/adminAuth";
+
+bootstrapAdminFromEnv().catch((err) =>
+  logger.error({ err }, "Admin bootstrap failed"),
+);
 
 const app: Express = express();
 

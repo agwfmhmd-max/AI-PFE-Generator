@@ -158,6 +158,18 @@ export const UpdateMyProfileResponse = zod.object({
  * @summary Submit a payment proof for verification
  */
 
+export const createPaymentRequestBodyInstitutionNameMin = 2;
+
+export const createPaymentRequestBodyAcademicYearMin = 4;
+
+export const createPaymentRequestBodySupervisorNameMin = 2;
+
+export const createPaymentRequestBodyTargetAudienceMin = 3;
+
+export const createPaymentRequestBodyObjectivesMin = 10;
+
+export const createPaymentRequestBodyDurationMonthsMax = 12;
+
 export const CreatePaymentRequestBody = zod.object({
   specialty: zod.enum(["BA", "FC", "IG", "TCM", "GRH", "SAE", "DI", "RT"]),
   ideaDescription: zod.string().optional(),
@@ -169,6 +181,16 @@ export const CreatePaymentRequestBody = zod.object({
     "barid_cash",
   ]),
   proofPath: zod.string().min(1),
+  institutionName: zod.string().min(createPaymentRequestBodyInstitutionNameMin),
+  academicYear: zod.string().min(createPaymentRequestBodyAcademicYearMin),
+  supervisorName: zod.string().min(createPaymentRequestBodySupervisorNameMin),
+  targetAudience: zod.string().min(createPaymentRequestBodyTargetAudienceMin),
+  objectives: zod.string().min(createPaymentRequestBodyObjectivesMin),
+  preferredTechnologies: zod.string(),
+  durationMonths: zod
+    .number()
+    .min(1)
+    .max(createPaymentRequestBodyDurationMonthsMax),
 });
 
 /**
@@ -185,12 +207,53 @@ export const ListMyPaymentRequestsResponseItem = zod.object({
   status: zod.string(),
   adminNotes: zod.string(),
   consumed: zod.number(),
+  institutionName: zod.string(),
+  academicYear: zod.string(),
+  supervisorName: zod.string(),
+  targetAudience: zod.string(),
+  objectives: zod.string(),
+  preferredTechnologies: zod.string(),
+  durationMonths: zod.number(),
   createdAt: zod.coerce.date(),
   reviewedAt: zod.coerce.date().nullish(),
 });
 export const ListMyPaymentRequestsResponse = zod.array(
   ListMyPaymentRequestsResponseItem,
 );
+
+/**
+ * @summary Admin login with email + password
+ */
+export const adminLoginBodyEmailMin = 3;
+
+export const adminLoginBodyPasswordMin = 6;
+
+export const AdminLoginBody = zod.object({
+  email: zod.string().email().min(adminLoginBodyEmailMin),
+  password: zod.string().min(adminLoginBodyPasswordMin),
+});
+
+export const AdminLoginResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  fullName: zod.string(),
+});
+
+/**
+ * @summary Logout admin session
+ */
+export const AdminLogoutResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+/**
+ * @summary Get the currently logged-in admin
+ */
+export const AdminMeResponse = zod.object({
+  id: zod.number(),
+  email: zod.string(),
+  fullName: zod.string(),
+});
 
 /**
  * @summary List all payment requests (admin)
@@ -211,6 +274,13 @@ export const AdminListPaymentRequestsResponseItem = zod
     status: zod.string(),
     adminNotes: zod.string(),
     consumed: zod.number(),
+    institutionName: zod.string(),
+    academicYear: zod.string(),
+    supervisorName: zod.string(),
+    targetAudience: zod.string(),
+    objectives: zod.string(),
+    preferredTechnologies: zod.string(),
+    durationMonths: zod.number(),
     createdAt: zod.coerce.date(),
     reviewedAt: zod.coerce.date().nullish(),
   })
@@ -248,6 +318,13 @@ export const AdminApprovePaymentRequestResponse = zod.object({
   status: zod.string(),
   adminNotes: zod.string(),
   consumed: zod.number(),
+  institutionName: zod.string(),
+  academicYear: zod.string(),
+  supervisorName: zod.string(),
+  targetAudience: zod.string(),
+  objectives: zod.string(),
+  preferredTechnologies: zod.string(),
+  durationMonths: zod.number(),
   createdAt: zod.coerce.date(),
   reviewedAt: zod.coerce.date().nullish(),
 });
@@ -271,6 +348,13 @@ export const AdminRejectPaymentRequestResponse = zod.object({
   status: zod.string(),
   adminNotes: zod.string(),
   consumed: zod.number(),
+  institutionName: zod.string(),
+  academicYear: zod.string(),
+  supervisorName: zod.string(),
+  targetAudience: zod.string(),
+  objectives: zod.string(),
+  preferredTechnologies: zod.string(),
+  durationMonths: zod.number(),
   createdAt: zod.coerce.date(),
   reviewedAt: zod.coerce.date().nullish(),
 });

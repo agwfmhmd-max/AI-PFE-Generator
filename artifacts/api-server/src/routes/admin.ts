@@ -1,6 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import {
   db,
+  adminUsersTable,
   paymentRequestsTable,
   profilesTable,
   projectsTable,
@@ -10,11 +11,51 @@ import { eq, desc, sql } from "drizzle-orm";
 import {
   AdminApprovePaymentRequestBody,
   AdminRejectPaymentRequestBody,
+  AdminLoginBody,
 } from "@workspace/api-zod";
 import { requireAdmin } from "../middlewares/requireAuth";
 import { createNotification } from "../lib/notifications";
+import { findAdminByEmail, verifyAdminPassword } from "../lib/adminAuth";
+import {
+  createAdminSession,
+  clearAdminSession,
+} from "../lib/adminSession";
 
 const router: IRouter = Router();
+
+router.post("/admin/login", async (req: Request, res: Response) => {
+  const parsed = AdminLoginBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(401).json({ error: "Identifiants invalides" });
+    return;
+  }
+  const admin = await findAdminByEmail(parsed.data.email);
+  if (!admin) {
+    res.status(401).json({ error: "Identifiants invalides" });
+    return;
+  }
+  const ok = await verifyAdminPassword(parsed.data.password, admin.passwordHash);
+  if (!ok) {
+    res.status(401).json({ error: "Identifiants invalides" });
+    return;
+  }
+  await db
+    .update(adminUsersTable)
+    .set({ lastLoginAt: new Date() })
+    .where(eq(adminUsersTable.id, admin.id));
+  await createAdminSession(res, admin.id);
+  res.json({ id: admin.id, email: admin.email, fullName: admin.fullName });
+});
+
+router.post("/admin/logout", async (req: Request, res: Response) => {
+  await clearAdminSession(req, res);
+  res.json({ ok: true });
+});
+
+router.get("/admin/me", requireAdmin, async (req: Request, res: Response) => {
+  const admin = req.admin!;
+  res.json({ id: admin.id, email: admin.email, fullName: admin.fullName });
+});
 
 router.get(
   "/admin/payment-requests",
@@ -33,6 +74,13 @@ router.get(
         status: paymentRequestsTable.status,
         adminNotes: paymentRequestsTable.adminNotes,
         consumed: paymentRequestsTable.consumed,
+        institutionName: paymentRequestsTable.institutionName,
+        academicYear: paymentRequestsTable.academicYear,
+        supervisorName: paymentRequestsTable.supervisorName,
+        targetAudience: paymentRequestsTable.targetAudience,
+        objectives: paymentRequestsTable.objectives,
+        preferredTechnologies: paymentRequestsTable.preferredTechnologies,
+        durationMonths: paymentRequestsTable.durationMonths,
         createdAt: paymentRequestsTable.createdAt,
         reviewedAt: paymentRequestsTable.reviewedAt,
         userEmail: usersTable.email,
@@ -62,6 +110,13 @@ router.get(
       status: r.status,
       adminNotes: r.adminNotes,
       consumed: r.consumed,
+      institutionName: r.institutionName,
+      academicYear: r.academicYear,
+      supervisorName: r.supervisorName,
+      targetAudience: r.targetAudience,
+      objectives: r.objectives,
+      preferredTechnologies: r.preferredTechnologies,
+      durationMonths: r.durationMonths,
       createdAt: r.createdAt,
       reviewedAt: r.reviewedAt,
       user: {

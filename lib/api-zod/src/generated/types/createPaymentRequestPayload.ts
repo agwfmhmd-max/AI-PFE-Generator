@@ -14,4 +14,20 @@ export interface CreatePaymentRequestPayload {
   paymentMethod: CreatePaymentRequestPayloadPaymentMethod;
   /** @minLength 1 */
   proofPath: string;
+  /** @minLength 2 */
+  institutionName: string;
+  /** @minLength 4 */
+  academicYear: string;
+  /** @minLength 2 */
+  supervisorName: string;
+  /** @minLength 3 */
+  targetAudience: string;
+  /** @minLength 10 */
+  objectives: string;
+  preferredTechnologies: string;
+  /**
+   * @minimum 1
+   * @maximum 12
+   */
+  durationMonths: number;
 }

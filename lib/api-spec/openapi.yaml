@@ -342,6 +342,60 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorEnvelope"
 
+  /admin/login:
+    post:
+      tags: [Admin]
+      operationId: adminLogin
+      summary: Admin login with email + password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginPayload"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminMe"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /admin/logout:
+    post:
+      tags: [Admin]
+      operationId: adminLogout
+      summary: Logout admin session
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkEnvelope"
+  /admin/me:
+    get:
+      tags: [Admin]
+      operationId: adminMe
+      summary: Get the currently logged-in admin
+      responses:
+        "200":
+          description: Admin info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminMe"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
   /admin/payment-requests:
     get:
       tags: [Admin]
@@ -743,6 +797,13 @@ components:
       properties:
         error:
           type: string
+    OkEnvelope:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+          const: true
 
     UploadUrlRequest:
       type: object
@@ -809,7 +870,7 @@ components:
 
     PaymentRequest:
       type: object
-      required: [id, userId, specialty, ideaDescription, amount, paymentMethod, proofPath, status, adminNotes, consumed, createdAt]
+      required: [id, userId, specialty, ideaDescription, amount, paymentMethod, proofPath, status, adminNotes, consumed, institutionName, academicYear, supervisorName, targetAudience, objectives, preferredTechnologies, durationMonths, createdAt]
       properties:
         id:
           type: integer
@@ -830,6 +891,20 @@ components:
         adminNotes:
           type: string
         consumed:
+          type: integer
+        institutionName:
+          type: string
+        academicYear:
+          type: string
+        supervisorName:
+          type: string
+        targetAudience:
+          type: string
+        objectives:
+          type: string
+        preferredTechnologies:
+          type: string
+        durationMonths:
           type: integer
         createdAt:
           type: string
@@ -861,7 +936,7 @@ components:
           type: string
     CreatePaymentRequestPayload:
       type: object
-      required: [specialty, paymentMethod, proofPath]
+      required: [specialty, paymentMethod, proofPath, institutionName, academicYear, supervisorName, targetAudience, objectives, preferredTechnologies, durationMonths]
       properties:
         specialty:
           type: string
@@ -874,10 +949,53 @@ components:
         proofPath:
           type: string
           minLength: 1
+        institutionName:
+          type: string
+          minLength: 2
+        academicYear:
+          type: string
+          minLength: 4
+        supervisorName:
+          type: string
+          minLength: 2
+        targetAudience:
+          type: string
+          minLength: 3
+        objectives:
+          type: string
+          minLength: 10
+        preferredTechnologies:
+          type: string
+        durationMonths:
+          type: integer
+          minimum: 1
+          maximum: 12
     AdminReviewBody:
       type: object
       properties:
         notes:
+          type: string
+
+    AdminLoginPayload:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 3
+        password:
+          type: string
+          minLength: 6
+    AdminMe:
+      type: object
+      required: [id, email, fullName]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        fullName:
           type: string
 
     AdminStats:

@@ -51,6 +51,11 @@ export interface ErrorEnvelope {
   error: string;
 }
 
+export const OkEnvelopeValue = {
+  ok: true,
+} as const;
+export type OkEnvelope = typeof OkEnvelopeValue;
+
 export interface UploadUrlRequest {
   /** @minLength 1 */
   name: string;
@@ -100,6 +105,13 @@ export interface PaymentRequest {
   status: string;
   adminNotes: string;
   consumed: number;
+  institutionName: string;
+  academicYear: string;
+  supervisorName: string;
+  targetAudience: string;
+  objectives: string;
+  preferredTechnologies: string;
+  durationMonths: number;
   createdAt: string;
   /** @nullable */
   reviewedAt?: string | null;
@@ -149,10 +161,39 @@ export interface CreatePaymentRequestPayload {
   paymentMethod: CreatePaymentRequestPayloadPaymentMethod;
   /** @minLength 1 */
   proofPath: string;
+  /** @minLength 2 */
+  institutionName: string;
+  /** @minLength 4 */
+  academicYear: string;
+  /** @minLength 2 */
+  supervisorName: string;
+  /** @minLength 3 */
+  targetAudience: string;
+  /** @minLength 10 */
+  objectives: string;
+  preferredTechnologies: string;
+  /**
+   * @minimum 1
+   * @maximum 12
+   */
+  durationMonths: number;
 }
 
 export interface AdminReviewBody {
   notes?: string;
+}
+
+export interface AdminLoginPayload {
+  /** @minLength 3 */
+  email: string;
+  /** @minLength 6 */
+  password: string;
+}
+
+export interface AdminMe {
+  id: number;
+  email: string;
+  fullName: string;
 }
 
 export interface AdminStats {

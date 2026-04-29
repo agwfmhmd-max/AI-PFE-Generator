@@ -20,7 +20,10 @@ router.post(
     }
     const parsed = CreatePaymentRequestBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: "Données de paiement invalides" });
+      res.status(400).json({
+        error:
+          "Veuillez répondre à toutes les questions du sondage avant de soumettre.",
+      });
       return;
     }
     const profile = await getOrCreateProfile(req.user.id);
@@ -39,6 +42,13 @@ router.post(
         amount: PFE_PRICE_MRO,
         paymentMethod: parsed.data.paymentMethod,
         proofPath: parsed.data.proofPath,
+        institutionName: parsed.data.institutionName,
+        academicYear: parsed.data.academicYear,
+        supervisorName: parsed.data.supervisorName,
+        targetAudience: parsed.data.targetAudience,
+        objectives: parsed.data.objectives,
+        preferredTechnologies: parsed.data.preferredTechnologies || "",
+        durationMonths: parsed.data.durationMonths,
       })
       .returning();
     await createNotification(

@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, BookOpen, LayoutDashboard, CreditCard, Bell, Shield, LogOut } from "lucide-react";
+import { Menu, GraduationCap, LayoutDashboard, CreditCard, Bell, LogOut } from "lucide-react";
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
@@ -30,7 +30,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         Tableau de bord
       </Link>
       <Link href="/projects" className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${location === "/projects" ? "bg-primary/10 text-primary font-medium" : "text-foreground hover:bg-muted"}`}>
-        <BookOpen className="h-4 w-4" />
+        <GraduationCap className="h-4 w-4" />
         Mes PFEs
       </Link>
       <Link href="/payments" className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${location === "/payments" ? "bg-primary/10 text-primary font-medium" : "text-foreground hover:bg-muted"}`}>
@@ -46,12 +46,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </span>
         )}
       </Link>
-      {me?.profile?.isAdmin && (
-        <Link href="/admin" className={`flex items-center gap-2 px-4 py-2 rounded-md transition-colors ${location === "/admin" ? "bg-primary/10 text-primary font-medium" : "text-foreground hover:bg-muted"}`}>
-          <Shield className="h-4 w-4" />
-          Admin
-        </Link>
-      )}
     </>
   );
 
@@ -68,8 +62,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="w-[240px] sm:w-[300px]">
-                <div className="py-6 font-serif font-bold text-xl text-primary">
-                  AI PFE Generator
+                <div className="py-6 font-serif font-bold text-xl text-primary flex items-center gap-2">
+                  <GraduationCap className="h-6 w-6" />
+                  Mon PFE
                 </div>
                 <nav className="flex flex-col gap-2 mt-4">
                   <NavLinks mobile />
@@ -78,8 +73,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Sheet>
             
             <Link href="/dashboard" className="hidden md:flex font-serif font-bold text-xl text-primary items-center gap-2">
-              <BookOpen className="h-6 w-6" />
-              AI PFE Generator
+              <GraduationCap className="h-6 w-6" />
+              Mon PFE
             </Link>
             
             <nav className="hidden md:flex items-center gap-1">
@@ -132,7 +127,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       
       <footer className="border-t py-6 bg-muted/50">
         <div className="container mx-auto px-4 text-center text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} AI PFE Generator. Nouakchott, Mauritanie.
+          &copy; {new Date().getFullYear()} Mon PFE. Nouakchott, Mauritanie.
         </div>
       </footer>
     </div>

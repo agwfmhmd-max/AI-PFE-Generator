@@ -16,6 +16,14 @@ export const paymentRequestsTable = pgTable("payment_requests", {
   status: varchar("status").notNull().default("pending"),
   adminNotes: text("admin_notes").notNull().default(""),
   consumed: integer("consumed").notNull().default(0),
+  // Sondage fields (mandatory)
+  institutionName: varchar("institution_name").notNull().default(""),
+  academicYear: varchar("academic_year").notNull().default(""),
+  supervisorName: varchar("supervisor_name").notNull().default(""),
+  targetAudience: text("target_audience").notNull().default(""),
+  objectives: text("objectives").notNull().default(""),
+  preferredTechnologies: text("preferred_technologies").notNull().default(""),
+  durationMonths: integer("duration_months").notNull().default(3),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
 });
